@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayBook — Protótipo de Reservas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f4f5;
+    --surface: #ffffff;
+    --surface2: #f8f8f9;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #111;
+    --text2: #6b7280;
+    --text3: #9ca3af;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --blue-dark: #0C447C;
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+    --red: #A32D2D;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #18181b;
+      --surface: #27272a;
+      --surface2: #3f3f46;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --text: #f4f4f5;
+      --text2: #a1a1aa;
+      --text3: #71717a;
+      --blue-light: #0C447C;
+      --blue-dark: #85B7EB;
+      --green-light: #173404;
+      --amber-light: #412402;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+  }
+
+  .app-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .app-header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: -0.02em;
+  }
+  .app-header p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  .page-nav-outer {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 20px;
+    max-width: 420px;
+  }
+  .page-chip {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    cursor: pointer;
+    color: var(--text2);
+    background: var(--surface);
+    white-space: nowrap;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .page-chip.active {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+    font-weight: 500;
+  }
+  .page-chip:hover:not(.active) {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .phone {
+    width: 375px;
+    min-height: 720px;
+    background: var(--surface);
+    border: 1.5px solid var(--border2);
+    border-radius: 40px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.15);
+    position: relative;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 24px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    flex-shrink: 0;
+    background: var(--surface);
+  }
+  .status-bar .notch {
+    width: 90px;
+    height: 20px;
+    background: var(--bg);
+    border-radius: 0 0 14px 14px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+  .screen.active { display: flex; }
+
+  .screen-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .screen-body::-webkit-scrollbar { display: none; }
+
+  .nav-bar {
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0 16px;
+    border-top: 0.5px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--text2);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px 16px;
+    border-radius: 8px;
+    transition: color 0.15s;
+    font-family: inherit;
+  }
+  .nav-btn.active { color: var(--blue); }
+  .nav-btn i { font-size: 20px; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+    background: var(--surface);
+  }
+  .back-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--blue);
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    padding: 0;
+  }
+  .top-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    font-family: inherit;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 13px;
+    background: none;
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .input-field {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--surface2);
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  .input-field:focus { border-color: var(--blue); }
+
+  .label { font-size: 12px; color: var(--text2); margin-bottom: 5px; }
+
+  .star { color: #EF9F27; font-size: 12px; }
+  .star-off { color: var(--border2); font-size: 12px; }
+
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+  .badge-blue { background: var(--blue-light); color: var(--blue-dark); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+
+  .divider { height: 0.5px; background: var(--border); margin: 12px 0; }
+
+  .section-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+
+  .nav-tabs {
+    display: flex;
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+    background: var(--surface);
+  }
+  .tab {
+    flex: 1;
+    padding: 11px;
+    text-align: center;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text2);
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    color: var(--text2);
+    cursor: pointer;
+    background: var(--surface);
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .tag:hover { border-color: var(--blue); color: var(--blue); }
+
+  .hotel-card {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    margin-bottom: 12px;
+    background: var(--surface);
+    transition: box-shadow 0.15s;
+  }
+  .hotel-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+
+  .hotel-img {
+    width: 100%;
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+  }
+
+  .room-option {
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .room-option.selected { border: 1.5px solid var(--blue); }
+
+  .menu-item {
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    border-bottom: 0.5px solid var(--border);
+    transition: background 0.1s;
+  }
+  .menu-item:hover { background: var(--surface2); }
+  .menu-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>🏨 StayBook</h1>
+  <p>Protótipo de Sistema de Reservas de Hotéis</p>
+</div>
+
+<div class="page-nav-outer" id="pageNav">
+  <button class="page-chip active" onclick="goTo('home')">🏠 Home</button>
+  <button class="page-chip" onclick="goTo('login')">🔑 Login</button>
+  <button class="page-chip" onclick="goTo('search')">🔍 Pesquisa</button>
+  <button class="page-chip" onclick="goTo('results')">📋 Resultados</button>
+  <button class="page-chip" onclick="goTo('details')">🏨 Detalhes</button>
+  <button class="page-chip" onclick="goTo('booking')">📅 Reserva</button>
+  <button class="page-chip" onclick="goTo('payment')">💳 Pagamento</button>
+  <button class="page-chip" onclick="goTo('confirm')">✅ Confirmação</button>
+  <button class="page-chip" onclick="goTo('profile')">👤 Perfil</button>
+  <button class="page-chip" onclick="goTo('history')">📂 Histórico</button>
+</div>
+
+<div class="phone">
+
+  <div class="status-bar">
+    <div class="notch"></div>
+    <span>9:41</span>
+    <span style="display:flex;align-items:center;gap:4px;">
+      <i class="ti ti-wifi" style="font-size:14px;"></i>
+      <i class="ti ti-battery" style="font-size:14px;"></i>
+    </span>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <div class="screen active" id="s-home">
+    <div class="screen-body" style="padding:0 16px 16px;">
+
+      <div style="padding:12px 0 8px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <p style="font-size:12px;color:var(--text2);">Olá, João 👋</p>
+          <p style="font-size:19px;font-weight:600;color:var(--text);">Onde vamos hoje?</p>
+        </div>
+        <div style="width:38px;height:38px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;font-weight:600;color:var(--blue);" onclick="goTo('profile')">JC</div>
+      </div>
+
+      <!-- Search card -->
+      <div style="background:var(--blue);border-radius:16px;padding:14px;margin:4px 0 18px;">
+        <p style="color:rgba(255,255,255,0.7);font-size:11px;margin-bottom:6px;font-weight:500;">DESTINO</p>
+        <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.15);border-radius:8px;padding:10px 12px;cursor:pointer;margin-bottom:10px;" onclick="goTo('search')">
+          <i class="ti ti-search" style="color:rgba(255,255,255,0.8);font-size:16px;"></i>
+          <span style="color:rgba(255,255,255,0.8);font-size:13px;">Buscar destino ou hotel...</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;background:rgba(255,255,255,0.12);border-radius:8px;padding:8px 10px;">
+            <p style="color:rgba(255,255,255,0.6);font-size:10px;margin-bottom:2px;">CHECK-IN</p>
+            <p style="color:white;font-size:13px;font-weight:600;">15 Jun</p>
+          </div>
+          <div style="flex:1;background:rgba(255,255,255,0.12);border-radius:8px;padding:8px 10px;">
+            <p style="color:rgba(255,255,255,0.6);font-size:10px;margin-bottom:2px;">CHECK-OUT</p>
+            <p style="color:white;font-size:13px;font-weight:600;">18 Jun</p>
+          </div>
+          <div style="flex:1;background:rgba(255,255,255,0.12);border-radius:8px;padding:8px 10px;">
+            <p style="color:rgba(255,255,255,0.6);font-size:10px;margin-bottom:2px;">HÓSPEDES</p>
+            <p style="color:white;font-size:13px;font-weight:600;">2 adultos</p>
+          </div>
+        </div>
+        <button onclick="goTo('results')" style="width:100%;margin-top:10px;padding:11px;background:white;color:var(--blue);border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">
+          Buscar hotéis
+        </button>
+      </div>
+
+      <!-- Destinos populares -->
+      <p class="section-title">Destinos populares</p>
+      <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;margin-bottom:18px;">
+        <div style="flex-shrink:0;width:100px;cursor:pointer;" onclick="goTo('results')">
+          <div style="width:100px;height:82px;border-radius:12px;background:linear-gradient(135deg,#9FE1CB,#1D9E75);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:5px;">🏖️</div>
+          <p style="font-size:12px;font-weight:600;color:var(--text);">Salvador</p>
+          <p style="font-size:11px;color:var(--text2);">342 hotéis</p>
+        </div>
+        <div style="flex-shrink:0;width:100px;cursor:pointer;" onclick="goTo('results')">
+          <div style="width:100px;height:82px;border-radius:12px;background:linear-gradient(135deg,#F5C4B3,#D85A30);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:5px;">🌆</div>
+          <p style="font-size:12px;font-weight:600;color:var(--text);">São Paulo</p>
+          <p style="font-size:11px;color:var(--text2);">1.2k hotéis</p>
+        </div>
+        <div style="flex-shrink:0;width:100px;cursor:pointer;" onclick="goTo('results')">
+          <div style="width:100px;height:82px;border-radius:12px;background:linear-gradient(135deg,#CECBF6,#534AB7);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:5px;">🏔️</div>
+          <p style="font-size:12px;font-weight:600;color:var(--text);">Gramado</p>
+          <p style="font-size:11px;color:var(--text2);">198 hotéis</p>
+        </div>
+        <div style="flex-shrink:0;width:100px;cursor:pointer;" onclick="goTo('results')">
+          <div style="width:100px;height:82px;border-radius:12px;background:linear-gradient(135deg,#B5D4F4,#185FA5);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:5px;">🏝️</div>
+          <p style="font-size:12px;font-weight:600;color:var(--text);">Fortaleza</p>
+          <p style="font-size:11px;color:var(--text2);">520 hotéis</p>
+        </div>
+      </div>
+
+      <!-- Oferta -->
+      <p class="section-title">Oferta em destaque</p>
+      <div class="hotel-card" onclick="goTo('details')">
+        <div class="hotel-img" style="background:linear-gradient(135deg,#85B7EB,#185FA5);">🌊</div>
+        <div style="padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <p style="font-size:14px;font-weight:600;color:var(--text);">Praia Mar Resort</p>
+              <p style="font-size:11px;color:var(--text2);">Fortaleza, CE</p>
+            </div>
+            <div style="text-align:right;">
+              <p style="font-size:16px;font-weight:600;color:var(--blue);">R$ 289</p>
+              <p style="font-size:10px;color:var(--text2);">/noite</p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
+            <span class="star">★★★★</span><span class="star-off">★</span>
+            <span style="font-size:11px;color:var(--text2);">4.2 (312 avaliações)</span>
+            <span class="badge badge-amber" style="margin-left:auto;">-20%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="nav-btn active" onclick="goTo('home')"><i class="ti ti-home"></i>Início</button>
+      <button class="nav-btn" onclick="goTo('search')"><i class="ti ti-search"></i>Buscar</button>
+      <button class="nav-btn" onclick="goTo('history')"><i class="ti ti-calendar"></i>Reservas</button>
+      <button class="nav-btn" onclick="goTo('profile')"><i class="ti ti-user"></i>Perfil</button>
+    </div>
+  </div>
+
+  <!-- ===== LOGIN ===== -->
+  <div class="screen" id="s-login">
+    <div class="screen-body" style="padding:28px 20px;">
+      <div style="text-align:center;margin-bottom:28px;">
+        <div style="width:60px;height:60px;background:var(--blue-light);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+          <i class="ti ti-building" style="font-size:28px;color:var(--blue);"></i>
+        </div>
+        <p style="font-size:21px;font-weight:700;color:var(--text);">Bem-vindo de volta</p>
+        <p style="font-size:13px;color:var(--text2);margin-top:4px;">Acesse sua conta para continuar</p>
+      </div>
+
+      <div class="nav-tabs" style="margin-bottom:20px;border-radius:10px;overflow:hidden;border:0.5px solid var(--border);">
+        <button class="tab active" id="tab-login" onclick="switchLoginTab('login')">Entrar</button>
+        <button class="tab" id="tab-register" onclick="switchLoginTab('register')">Criar conta</button>
+      </div>
+
+      <div id="form-login">
+        <div style="margin-bottom:14px;">
+          <p class="label">E-mail</p>
+          <input class="input-field" type="email" placeholder="seu@email.com">
+        </div>
+        <div style="margin-bottom:8px;">
+          <p class="label">Senha</p>
+          <div style="position:relative;">
+            <input class="input-field" type="password" placeholder="••••••••" style="padding-right:40px;">
+            <i class="ti ti-eye" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:17px;color:var(--text2);cursor:pointer;"></i>
+          </div>
+        </div>
+        <div style="text-align:right;margin-bottom:20px;">
+          <span style="font-size:12px;color:var(--blue);cursor:pointer;">Esqueci minha senha</span>
+        </div>
+        <button class="btn-primary" onclick="goTo('home')">Entrar</button>
+        <div style="display:flex;align-items:center;gap:8px;margin:16px 0;">
+          <div style="flex:1;height:0.5px;background:var(--border);"></div>
+          <span style="font-size:12px;color:var(--text2);">ou continue com</span>
+          <div style="flex:1;height:0.5px;background:var(--border);"></div>
+        </div>
+        <button class="btn-secondary" style="display:flex;align-items:center;justify-content:center;gap:8px;">
+          <i class="ti ti-brand-google" style="font-size:18px;"></i> Google
+        </button>
+      </div>
+
+      <div id="form-register" style="display:none;">
+        <div style="margin-bottom:12px;">
+          <p class="label">Nome completo</p>
+          <input class="input-field" placeholder="Seu nome completo">
+        </div>
+        <div style="margin-bottom:12px;">
+          <p class="label">E-mail</p>
+          <input class="input-field" type="email" placeholder="seu@email.com">
+        </div>
+        <div style="margin-bottom:12px;">
+          <p class="label">Telefone</p>
+          <input class="input-field" type="tel" placeholder="(00) 00000-0000">
+        </div>
+        <div style="margin-bottom:18px;">
+          <p class="label">Senha</p>
+          <input class="input-field" type="password" placeholder="Mínimo 8 caracteres">
+        </div>
+        <button class="btn-primary" onclick="goTo('home')">Criar conta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SEARCH ===== -->
+  <div class="screen" id="s-search">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goTo('home')"><i class="ti ti-arrow-left"></i></button>
+      <p class="top-title">Pesquisar hotéis</p>
+    </div>
+    <div class="screen-body" style="padding:16px;">
+      <div style="position:relative;margin-bottom:16px;">
+        <i class="ti ti-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:16px;"></i>
+        <input class="input-field" style="padding-left:38px;" placeholder="Cidade, hotel ou destino...">
+      </div>
+
+      <p style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;letter-spacing:0.05em;">BUSCAS RECENTES</p>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;">
+        <button class="tag" onclick="goTo('results')"><i class="ti ti-clock" style="font-size:13px;"></i> Fortaleza</button>
+        <button class="tag" onclick="goTo('results')"><i class="ti ti-clock" style="font-size:13px;"></i> Salvador</button>
+        <button class="tag" onclick="goTo('results')"><i class="ti ti-clock" style="font-size:13px;"></i> Rio de Janeiro</button>
+      </div>
+
+      <p style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;letter-spacing:0.05em;">SUGESTÕES</p>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px;">
+        <button class="tag" onclick="goTo('results')">🌊 Praias do Nordeste</button>
+        <button class="tag" onclick="goTo('results')">🏔️ Serra Gaúcha</button>
+        <button class="tag" onclick="goTo('results')">🌿 Ecoturismo</button>
+        <button class="tag" onclick="goTo('results')">🏙️ Negócios SP</button>
+      </div>
+
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:14px;margin-bottom:14px;">
+        <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px;">Período</p>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;">
+            <p class="label">Check-in</p>
+            <input class="input-field" type="date" value="2025-06-15">
+          </div>
+          <div style="flex:1;">
+            <p class="label">Check-out</p>
+            <input class="input-field" type="date" value="2025-06-18">
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:14px;margin-bottom:20px;">
+        <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;">Hóspedes</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <p style="font-size:13px;color:var(--text);">Adultos</p>
+            <p style="font-size:11px;color:var(--text2);">13 anos ou mais</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <button style="width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);cursor:pointer;font-size:18px;color:var(--text);display:flex;align-items:center;justify-content:center;" onclick="changeGuest('adults',-1)">−</button>
+            <span style="font-size:15px;font-weight:600;min-width:16px;text-align:center;" id="adults-count">2</span>
+            <button style="width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);cursor:pointer;font-size:18px;color:var(--text);display:flex;align-items:center;justify-content:center;" onclick="changeGuest('adults',1)">+</button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+          <div>
+            <p style="font-size:13px;color:var(--text);">Crianças</p>
+            <p style="font-size:11px;color:var(--text2);">0 a 12 anos</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <button style="width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);cursor:pointer;font-size:18px;color:var(--text);display:flex;align-items:center;justify-content:center;" onclick="changeGuest('children',-1)">−</button>
+            <span style="font-size:15px;font-weight:600;min-width:16px;text-align:center;" id="children-count">0</span>
+            <button style="width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);cursor:pointer;font-size:18px;color:var(--text);display:flex;align-items:center;justify-content:center;" onclick="changeGuest('children',1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="goTo('results')">
+        <i class="ti ti-search" style="font-size:16px;vertical-align:-2px;"></i> Buscar hotéis
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== RESULTS ===== -->
+  <div class="screen" id="s-results">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goTo('search')"><i class="ti ti-arrow-left"></i></button>
+      <div style="flex:1;">
+        <p style="font-size:14px;font-weight:600;color:var(--text);">Fortaleza, CE</p>
+        <p style="font-size:11px;color:var(--text2);">15–18 jun · 2 hóspedes</p>
+      </div>
+      <i class="ti ti-adjustments-horizontal" style="font-size:20px;color:var(--blue);cursor:pointer;"></i>
+    </div>
+    <div style="padding:8px 16px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;border-bottom:0.5px solid var(--border);">
+      <button class="tag" style="background:var(--blue);color:white;border-color:var(--blue);">Todos</button>
+      <button class="tag">Preço ↑</button>
+      <button class="tag">⭐ Avaliação</button>
+      <button class="tag">🏊 Piscina</button>
+      <button class="tag">🍳 Café incl.</button>
+    </div>
+    <div class="screen-body" style="padding:10px 16px 16px;">
+      <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">48 hotéis encontrados</p>
+
+      <div class="hotel-card" onclick="goTo('details')">
+        <div class="hotel-img" style="background:linear-gradient(135deg,#85B7EB,#185FA5);">🌊</div>
+        <div style="padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;">
+            <div style="flex:1;">
+              <p style="font-size:14px;font-weight:600;color:var(--text);">Praia Mar Resort</p>
+              <p style="font-size:11px;color:var(--text2);"><i class="ti ti-map-pin" style="font-size:12px;vertical-align:-1px;"></i> Meireles · 200m da praia</p>
+              <div style="display:flex;align-items:center;gap:4px;margin-top:4px;">
+                <span class="star">★★★★</span><span class="star-off">★</span>
+                <span style="font-size:11px;color:var(--text2);">4.2 · 312 av.</span>
+              </div>
+              <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
+                <span class="badge badge-green">☕ Café incl.</span>
+                <span class="badge badge-blue">🏊 Piscina</span>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;margin-left:8px;">
+              <p style="font-size:17px;font-weight:700;color:var(--blue);">R$ 289</p>
+              <p style="font-size:10px;color:var(--text2);">/noite</p>
+              <span class="badge badge-amber" style="margin-top:5px;display:inline-block;">-20%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hotel-card" onclick="goTo('details')">
+        <div class="hotel-img" style="background:linear-gradient(135deg,#9FE1CB,#0F6E56);">🌴</div>
+        <div style="padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;">
+            <div style="flex:1;">
+              <p style="font-size:14px;font-weight:600;color:var(--text);">Villa Bougainville</p>
+              <p style="font-size:11px;color:var(--text2);"><i class="ti ti-map-pin" style="font-size:12px;vertical-align:-1px;"></i> Aldeota · 1.2km da praia</p>
+              <div style="display:flex;align-items:center;gap:4px;margin-top:4px;">
+                <span class="star">★★★★★</span>
+                <span style="font-size:11px;color:var(--text2);">4.8 · 520 av.</span>
+              </div>
+              <div style="display:flex;gap:5px;margin-top:6px;">
+                <span class="badge badge-green">🍽️ Meia pensão</span>
+                <span class="badge badge-blue">💆 Spa</span>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;margin-left:8px;">
+              <p style="font-size:17px;font-weight:700;color:var(--blue);">R$ 450</p>
+              <p style="font-size:10px;color:var(--text2);">/noite</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hotel-card" onclick="goTo('details')">
+        <div class="hotel-img" style="background:linear-gradient(135deg,#CECBF6,#534AB7);">🏨</div>
+        <div style="padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;">
+            <div style="flex:1;">
+              <p style="font-size:14px;font-weight:600;color:var(--text);">Central Urban Hotel</p>
+              <p style="font-size:11px;color:var(--text2);"><i class="ti ti-map-pin" style="font-size:12px;vertical-align:-1px;"></i> Centro · 3km da praia</p>
+              <div style="display:flex;align-items:center;gap:4px;margin-top:4px;">
+                <span class="star">★★★</span><span class="star-off">★★</span>
+                <span style="font-size:11px;color:var(--text2);">3.7 · 180 av.</span>
+              </div>
+              <div style="display:flex;gap:5px;margin-top:6px;">
+                <span class="badge badge-blue">📶 Wi-Fi grátis</span>
+                <span class="badge badge-amber">💰 Econômico</span>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;margin-left:8px;">
+              <p style="font-size:17px;font-weight:700;color:var(--blue);">R$ 149</p>
+              <p style="font-size:10px;color:var(--text2);">/noite</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DETAILS ===== -->
+  <div class="screen" id="s-details">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goTo('results')"><i class="ti ti-arrow-left"></i></button>
+      <p class="top-title">Detalhes do hotel</p>
+      <i class="ti ti-heart" style="font-size:20px;color:var(--blue);cursor:pointer;"></i>
+    </div>
+    <div class="screen-body">
+      <div style="width:100%;height:190px;background:linear-gradient(135deg,#85B7EB,#185FA5);display:flex;align-items:center;justify-content:center;font-size:56px;">🌊</div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div style="flex:1;">
+            <p style="font-size:19px;font-weight:700;color:var(--text);">Praia Mar Resort</p>
+            <p style="font-size:12px;color:var(--text2);margin-top:2px;"><i class="ti ti-map-pin" style="font-size:13px;vertical-align:-1px;"></i> Meireles, Fortaleza – CE</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:19px;font-weight:700;color:var(--blue);">R$ 289</p>
+            <p style="font-size:10px;color:var(--text2);">/noite</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:14px;">
+          <span style="background:var(--blue);color:white;font-size:12px;padding:3px 8px;border-radius:6px;font-weight:600;">4.2</span>
+          <span class="star">★★★★</span><span class="star-off">★</span>
+          <span style="font-size:12px;color:var(--text2);">312 avaliações</span>
+        </div>
+
+        <div class="divider"></div>
+        <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;">Comodidades</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+          <span class="tag">🏊 Piscina</span>
+          <span class="tag">📶 Wi-Fi</span>
+          <span class="tag">🚗 Estacionamento</span>
+          <span class="tag">☕ Café da manhã</span>
+          <span class="tag">❄️ Ar condicionado</span>
+          <span class="tag">💆 Spa</span>
+          <span class="tag">🏋️ Academia</span>
+          <span class="tag">🐾 Pet friendly</span>
+        </div>
+
+        <div class="divider"></div>
+        <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;">Sobre o hotel</p>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px;">Resort à beira-mar com acesso direto à Praia do Meireles. Conta com quartos de frente para o mar, restaurante especializado em frutos do mar, spa completo e piscinas adulto e infantil. Ideal para famílias e casais em busca de relaxamento.</p>
+
+        <div class="divider"></div>
+        <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px;">Tipos de quarto</p>
+
+        <div class="room-option" onclick="selectRoom(this)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <p style="font-size:13px;font-weight:600;color:var(--text);">Standard Casal</p>
+              <p style="font-size:11px;color:var(--text2);">Cama queen · Vista jardim · 22m²</p>
+              <p style="font-size:11px;color:var(--green);margin-top:3px;">✓ Café da manhã incluso</p>
+            </div>
+            <div style="text-align:right;">
+              <p style="font-size:15px;font-weight:700;color:var(--blue);">R$ 289</p>
+              <p style="font-size:10px;color:var(--text2);">/noite</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="room-option selected" onclick="selectRoom(this)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <p style="font-size:13px;font-weight:600;color:var(--text);">Suíte Vista Mar ⭐</p>
+              <p style="font-size:11px;color:var(--text2);">Cama king · Sacada · Vista mar · 38m²</p>
+              <p style="font-size:11px;color:var(--green);margin-top:3px;">✓ Meia pensão inclusa</p>
+            </div>
+            <div style="text-align:right;">
+              <p style="font-size:15px;font-weight:700;color:var(--blue);">R$ 480</p>
+              <p style="font-size:10px;color:var(--text2);">/noite</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:16px;"></div>
+        <button class="btn-primary" onclick="goTo('booking')">Reservar agora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOOKING ===== -->
+  <div class="screen" id="s-booking">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goTo('details')"><i class="ti ti-arrow-left"></i></button>
+      <p class="top-title">Detalhes da reserva</p>
+    </div>
+    <div class="screen-body" style="padding:16px;">
+
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:42px;height:42px;background:linear-gradient(135deg,#85B7EB,#185FA5);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🌊</div>
+          <div>
+            <p style="font-size:14px;font-weight:600;color:var(--text);">Praia Mar Resort</p>
+            <p style="font-size:11px;color:var(--text2);">Suíte Vista Mar · Fortaleza, CE</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;text-align:center;background:var(--surface);border-radius:8px;padding:8px;border:0.5px solid var(--border);">
+            <p style="font-size:10px;color:var(--text2);margin-bottom:2px;">CHECK-IN</p>
+            <p style="font-size:14px;font-weight:600;color:var(--text);">15 jun</p>
+            <p style="font-size:10px;color:var(--text2);">14:00</p>
+          </div>
+          <div style="display:flex;align-items:center;">
+            <div style="text-align:center;">
+              <i class="ti ti-arrow-right" style="color:var(--text2);font-size:16px;"></i>
+              <p style="font-size:10px;color:var(--text2);">3 noites</p>
+            </div>
+          </div>
+          <div style="flex:1;text-align:center;background:var(--surface);border-radius:8px;padding:8px;border:0.5px solid var(--border);">
+            <p style="font-size:10px;color:var(--text2);margin-bottom:2px;">CHECK-OUT</p>
+            <p style="font-size:14px;font-weight:600;color:var(--text);">18 jun</p>
+            <p style="font-size:10px;color:var(--text2);">12:00</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <p class="label">Pedidos especiais (opcional)</p>
+        <textarea class="input-field" rows="3" placeholder="Ex: cama extra, andar alto, quarto silencioso, berço para bebê..." style="resize:none;"></textarea>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <p class="label">Horário estimado de chegada</p>
+        <select class="input-field" style="cursor:pointer;">
+          <option>14:00 – 15:00</option>
+          <option>15:00 – 16:00</option>
+          <option>16:00 – 17:00</option>
+          <option>Após 18:00</option>
+        </select>
+      </div>
+
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:14px;margin-bottom:16px;">
+        <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px;">Resumo do valor</p>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:6px;">
+          <span>R$ 480 × 3 noites</span><span>R$ 1.440</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:6px;">
+          <span>Taxa de serviço</span><span>R$ 100</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:6px;">
+          <span>Impostos</span><span>R$ 44</span>
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:var(--text);">
+          <span>Total</span><span style="color:var(--blue);">R$ 1.584</span>
+        </div>
+        <p style="font-size:11px;color:var(--green);margin-top:4px;">✓ Você economizou R$ 360 com a oferta</p>
+      </div>
+
+      <button class="btn-primary" onclick="goTo('payment')">Continuar para pagamento</button>
+    </div>
+  </div>
+
+  <!-- ===== PAYMENT ===== -->
+  <div class="screen" id="s-payment">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goTo('booking')"><i class="ti ti-arrow-left"></i></button>
+      <p class="top-title">Pagamento</p>
+    </div>
+    <div class="screen-body" style="padding:16px;">
+      <div class="nav-tabs" style="margin-bottom:16px;border-radius:var(--radius);overflow:hidden;border:0.5px solid var(--border);">
+        <button class="tab active" onclick="switchPayTab(this,'card')">💳 Cartão</button>
+        <button class="tab" onclick="switchPayTab(this,'pix')">⚡ Pix</button>
+        <button class="tab" onclick="switchPayTab(this,'boleto')">🧾 Boleto</button>
+      </div>
+
+      <div id="pay-card">
+        <div style="margin-bottom:12px;">
+          <p class="label">Número do cartão</p>
+          <div style="position:relative;">
+            <input class="input-field" placeholder="0000 0000 0000 0000" style="padding-right:40px;" maxlength="19">
+            <i class="ti ti-credit-card" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--text2);"></i>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <p class="label">Nome no cartão</p>
+          <input class="input-field" placeholder="Como aparece no cartão">
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:12px;">
+          <div style="flex:1;">
+            <p class="label">Validade</p>
+            <input class="input-field" placeholder="MM/AA" maxlength="5">
+          </div>
+          <div style="flex:1;">
+            <p class="label">CVV</p>
+            <input class="input-field" placeholder="000" maxlength="3" type="password">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer;">
+          <div style="width:18px;height:18px;border-radius:4px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="ti ti-check" style="font-size:12px;color:white;"></i>
+          </div>
+          <span style="font-size:12px;color:var(--text2);">Salvar cartão para futuras reservas</span>
+        </div>
+      </div>
+
+      <div id="pay-pix" style="display:none;">
+        <div style="text-align:center;padding:20px 0;">
+          <div style="width:160px;height:160px;background:var(--surface2);border-radius:12px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border2);">
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:10px;">
+              <!-- Fake QR code pattern -->
+              <script>
+                document.addEventListener('DOMContentLoaded',()=>{
+                  const g=document.querySelector('#pay-pix > div > div > div');
+                  if(g){for(let i=0;i<49;i++){const c=document.createElement('div');c.style.cssText=`width:10px;height:10px;border-radius:1px;background:${Math.random()>.45?'var(--text)':'transparent'}`;g.appendChild(c);}}
+                });
+              </script>
+            </div>
+          </div>
+          <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">Escaneie o QR Code</p>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">O código expira em 30 minutos</p>
+          <button class="btn-secondary" style="width:auto;padding:10px 24px;display:inline-flex;align-items:center;gap:6px;font-size:13px;">
+            <i class="ti ti-copy" style="font-size:16px;"></i> Copiar código Pix
+          </button>
+        </div>
+      </div>
+
+      <div id="pay-boleto" style="display:none;padding:16px 0;">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.5;">O boleto será gerado após a confirmação. Prazo de pagamento: <strong style="color:var(--text);">3 dias úteis</strong>. A reserva será confirmada somente após a compensação.</p>
+        <div style="background:var(--surface2);border-radius:8px;padding:10px 14px;border:0.5px solid var(--border2);">
+          <p style="font-size:11px;color:var(--text2);">Código de barras (simulado)</p>
+          <p style="font-size:11px;color:var(--text);font-family:monospace;word-break:break-all;margin-top:4px;">23793.38128 60007.832136 95000.063305 9 92130000158400</p>
+        </div>
+      </div>
+
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <p style="font-size:12px;color:var(--text2);">Total a pagar</p>
+            <p style="font-size:18px;font-weight:700;color:var(--text);">R$ 1.584</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:11px;color:var(--text2);">🔒 Pagamento seguro</p>
+            <p style="font-size:10px;color:var(--text2);">SSL 256-bit</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="goTo('confirm')">
+        <i class="ti ti-lock" style="font-size:15px;vertical-align:-2px;"></i> Confirmar pagamento
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== CONFIRM ===== -->
+  <div class="screen" id="s-confirm">
+    <div class="screen-body" style="padding:24px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <div style="width:76px;height:76px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:20px auto 16px;">
+        <i class="ti ti-check" style="font-size:38px;color:var(--green);"></i>
+      </div>
+      <p style="font-size:21px;font-weight:700;color:var(--text);margin-bottom:6px;">Reserva confirmada! 🎉</p>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.5;">Um e-mail de confirmação foi enviado para <strong>joao@email.com</strong></p>
+
+      <div style="width:100%;border:0.5px solid var(--border);border-radius:16px;overflow:hidden;text-align:left;margin-bottom:20px;">
+        <div style="padding:12px 14px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;">
+          <div style="width:44px;height:44px;background:linear-gradient(135deg,#85B7EB,#185FA5);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🌊</div>
+          <div>
+            <p style="font-size:14px;font-weight:600;color:var(--text);">Praia Mar Resort</p>
+            <p style="font-size:11px;color:var(--text2);">Fortaleza, CE · Suíte Vista Mar</p>
+          </div>
+        </div>
+        <div style="padding:12px 14px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+            <div>
+              <p style="font-size:10px;color:var(--text2);margin-bottom:2px;">RESERVA Nº</p>
+              <p style="font-size:13px;font-weight:600;color:var(--text);">#PMR-84721</p>
+            </div>
+            <div>
+              <p style="font-size:10px;color:var(--text2);margin-bottom:2px;">HÓSPEDES</p>
+              <p style="font-size:13px;font-weight:600;color:var(--text);">2 adultos</p>
+            </div>
+            <div>
+              <p style="font-size:10px;color:var(--text2);margin-bottom:2px;">CHECK-IN</p>
+              <p style="font-size:13px;font-weight:600;color:var(--text);">15 jun 2025</p>
+            </div>
+            <div>
+              <p style="font-size:10px;color:var(--text2);margin-bottom:2px;">CHECK-OUT</p>
+              <p style="font-size:13px;font-weight:600;color:var(--text);">18 jun 2025</p>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;">
+            <span style="color:var(--text2);">Total pago</span>
+            <span style="font-weight:700;color:var(--blue);">R$ 1.584</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" style="margin-bottom:10px;" onclick="goTo('history')">Ver minhas reservas</button>
+      <button class="btn-secondary" onclick="goTo('home')">Voltar para o início</button>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE ===== -->
+  <div class="screen" id="s-profile">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goTo('home')"><i class="ti ti-arrow-left"></i></button>
+      <p class="top-title">Meu perfil</p>
+      <i class="ti ti-settings" style="font-size:20px;color:var(--blue);cursor:pointer;"></i>
+    </div>
+    <div class="screen-body" style="padding:16px;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="width:76px;height:76px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:26px;font-weight:700;color:var(--blue);border:2px solid var(--blue);">JC</div>
+        <p style="font-size:17px;font-weight:700;color:var(--text);">João Carlos</p>
+        <p style="font-size:13px;color:var(--text2);">joao@email.com</p>
+        <span class="badge badge-amber" style="margin-top:8px;display:inline-block;padding:4px 12px;">⭐ Membro Gold</span>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:18px;">
+        <div style="flex:1;background:var(--surface2);border-radius:var(--radius-sm);padding:12px;text-align:center;">
+          <p style="font-size:22px;font-weight:700;color:var(--blue);">8</p>
+          <p style="font-size:11px;color:var(--text2);">Reservas</p>
+        </div>
+        <div style="flex:1;background:var(--surface2);border-radius:var(--radius-sm);padding:12px;text-align:center;">
+          <p style="font-size:22px;font-weight:700;color:var(--blue);">3</p>
+          <p style="font-size:11px;color:var(--text2);">Favoritos</p>
+        </div>
+        <div style="flex:1;background:var(--surface2);border-radius:var(--radius-sm);padding:12px;text-align:center;">
+          <p style="font-size:22px;font-weight:700;color:var(--blue);">1.2k</p>
+          <p style="font-size:11px;color:var(--text2);">Pontos</p>
+        </div>
+      </div>
+
+      <div style="border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+        <div class="menu-item">
+          <i class="ti ti-user" style="font-size:20px;color:var(--blue);flex-shrink:0;"></i>
+          <span style="font-size:13px;color:var(--text);flex:1;">Dados pessoais</span>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:var(--text3);"></i>
+        </div>
+        <div class="menu-item" onclick="goTo('history')">
+          <i class="ti ti-calendar" style="font-size:20px;color:var(--blue);flex-shrink:0;"></i>
+          <span style="font-size:13px;color:var(--text);flex:1;">Histórico de reservas</span>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:var(--text3);"></i>
+        </div>
+        <div class="menu-item">
+          <i class="ti ti-heart" style="font-size:20px;color:var(--blue);flex-shrink:0;"></i>
+          <span style="font-size:13px;color:var(--text);flex:1;">Hotéis favoritos</span>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:var(--text3);"></i>
+        </div>
+        <div class="menu-item">
+          <i class="ti ti-credit-card" style="font-size:20px;color:var(--blue);flex-shrink:0;"></i>
+          <span style="font-size:13px;color:var(--text);flex:1;">Métodos de pagamento</span>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:var(--text3);"></i>
+        </div>
+        <div class="menu-item">
+          <i class="ti ti-bell" style="font-size:20px;color:var(--blue);flex-shrink:0;"></i>
+          <span style="font-size:13px;color:var(--text);flex:1;">Notificações</span>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:var(--text3);"></i>
+        </div>
+        <div class="menu-item">
+          <i class="ti ti-help" style="font-size:20px;color:var(--blue);flex-shrink:0;"></i>
+          <span style="font-size:13px;color:var(--text);flex:1;">Suporte e ajuda</span>
+          <i class="ti ti-chevron-right" style="font-size:16px;color:var(--text3);"></i>
+        </div>
+        <div class="menu-item" onclick="goTo('login')" style="border-bottom:none;">
+          <i class="ti ti-logout" style="font-size:20px;color:var(--red);flex-shrink:0;"></i>
+          <span style="font-size:13px;color:var(--red);flex:1;">Sair da conta</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo('home')"><i class="ti ti-home"></i>Início</button>
+      <button class="nav-btn" onclick="goTo('search')"><i class="ti ti-search"></i>Buscar</button>
+      <button class="nav-btn" onclick="goTo('history')"><i class="ti ti-calendar"></i>Reservas</button>
+      <button class="nav-btn active" onclick="goTo('profile')"><i class="ti ti-user"></i>Perfil</button>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY ===== -->
+  <div class="screen" id="s-history">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goTo('profile')"><i class="ti ti-arrow-left"></i></button>
+      <p class="top-title">Minhas reservas</p>
+    </div>
+    <div class="nav-tabs" id="history-tabs">
+      <button class="tab active" onclick="switchHistoryTab(0)">Ativas</button>
+      <button class="tab" onclick="switchHistoryTab(1)">Concluídas</button>
+      <button class="tab" onclick="switchHistoryTab(2)">Canceladas</button>
+    </div>
+    <div class="screen-body" style="padding:12px 16px;">
+
+      <div id="history-0">
+        <div class="hotel-card" onclick="goTo('confirm')" style="margin-bottom:12px;">
+          <div style="background:var(--green-light);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:600;color:var(--green);"><i class="ti ti-check" style="font-size:13px;vertical-align:-1px;"></i> Confirmada</span>
+            <span style="font-size:11px;color:var(--green);">#PMR-84721</span>
+          </div>
+          <div style="padding:10px 12px;display:flex;gap:10px;align-items:flex-start;">
+            <div style="width:52px;height:52px;background:linear-gradient(135deg,#85B7EB,#185FA5);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🌊</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:600;color:var(--text);">Praia Mar Resort</p>
+              <p style="font-size:11px;color:var(--text2);">Fortaleza, CE</p>
+              <p style="font-size:11px;color:var(--text2);margin-top:2px;">15–18 jun 2025 · Suíte Vista Mar</p>
+            </div>
+            <p style="font-size:14px;font-weight:700;color:var(--blue);flex-shrink:0;">R$ 1.584</p>
+          </div>
+        </div>
+
+        <div class="hotel-card" style="margin-bottom:12px;">
+          <div style="background:var(--amber-light);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:600;color:var(--amber);"><i class="ti ti-clock" style="font-size:13px;vertical-align:-1px;"></i> Aguardando pag.</span>
+            <span style="font-size:11px;color:var(--amber);">#VBH-22093</span>
+          </div>
+          <div style="padding:10px 12px;display:flex;gap:10px;align-items:flex-start;">
+            <div style="width:52px;height:52px;background:linear-gradient(135deg,#9FE1CB,#0F6E56);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🌴</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:600;color:var(--text);">Villa Bougainville</p>
+              <p style="font-size:11px;color:var(--text2);">Fortaleza, CE</p>
+              <p style="font-size:11px;color:var(--text2);margin-top:2px;">5–10 jul 2025 · Standard Casal</p>
+            </div>
+            <p style="font-size:14px;font-weight:700;color:var(--blue);flex-shrink:0;">R$ 2.250</p>
+          </div>
+        </div>
+
+        <div style="text-align:center;padding:12px 0;">
+          <p style="font-size:13px;color:var(--text2);margin-bottom:10px;">Planejando outra viagem?</p>
+          <button class="btn-secondary" style="width:auto;padding:10px 24px;font-size:13px;" onclick="goTo('search')">Buscar hotéis</button>
+        </div>
+      </div>
+
+      <div id="history-1" style="display:none;">
+        <div class="hotel-card" style="margin-bottom:12px;">
+          <div style="background:var(--surface2);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:0.5px solid var(--border);">
+            <span style="font-size:12px;font-weight:600;color:var(--text2);">✓ Concluída</span>
+            <span style="font-size:11px;color:var(--text2);">#CUH-11280</span>
+          </div>
+          <div style="padding:10px 12px;display:flex;gap:10px;align-items:flex-start;">
+            <div style="width:52px;height:52px;background:linear-gradient(135deg,#CECBF6,#534AB7);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🏨</div>
+            <div style="flex:1;">
+              <p style="font-size:13px;font-weight:600;color:var(--text);">Central Urban Hotel</p>
+              <p style="font-size:11px;color:var(--text2);">Fortaleza, CE</p>
+              <p style="font-size:11px;color:var(--text2);margin-top:2px;">10–12 mar 2025 · Standard Casal</p>
+              <button style="margin-top:6px;background:none;border:0.5px solid var(--border2);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--blue);cursor:pointer;font-family:inherit;">⭐ Avaliar hotel</button>
+            </div>
+            <p style="font-size:14px;font-weight:700;color:var(--text2);flex-shrink:0;">R$ 298</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="history-2" style="display:none;">
+        <div style="text-align:center;padding:40px 20px;">
+          <div style="font-size:40px;margin-bottom:12px;">🎉</div>
+          <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;">Nenhuma reserva cancelada</p>
+          <p style="font-size:13px;color:var(--text2);">Ótimo! Você não cancelou nenhuma reserva.</p>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo('home')"><i class="ti ti-home"></i>Início</button>
+      <button class="nav-btn" onclick="goTo('search')"><i class="ti ti-search"></i>Buscar</button>
+      <button class="nav-btn active" onclick="goTo('history')"><i class="ti ti-calendar"></i>Reservas</button>
+      <button class="nav-btn" onclick="goTo('profile')"><i class="ti ti-user"></i>Perfil</button>
+    </div>
+  </div>
+
+</div><!-- end phone -->
+
+<p style="margin-top:20px;font-size:12px;color:#9ca3af;text-align:center;">Use os botões acima para navegar entre as 10 telas do protótipo</p>
+
+<script>
+const screens = ['home','login','search','results','details','booking','payment','confirm','profile','history'];
+const chips = document.querySelectorAll('.page-chip');
+
+function goTo(id) {
+  screens.forEach(s => {
+    const el = document.getElementById('s-' + s);
+    if (el) el.classList.remove('active');
+  });
+  const target = document.getElementById('s-' + id);
+  if (target) {
+    target.classList.add('active');
+    const body = target.querySelector('.screen-body');
+    if (body) body.scrollTop = 0;
+  }
+  chips.forEach((chip, i) => {
+    chip.classList.toggle('active', screens[i] === id);
+  });
+}
+
+function switchLoginTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+function switchPayTab(btn, tab) {
+  btn.closest('.nav-tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pay-card').style.display = tab === 'card' ? 'block' : 'none';
+  document.getElementById('pay-pix').style.display = tab === 'pix' ? 'block' : 'none';
+  document.getElementById('pay-boleto').style.display = tab === 'boleto' ? 'block' : 'none';
+}
+
+function switchHistoryTab(idx) {
+  document.querySelectorAll('#history-tabs .tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+  [0,1,2].forEach(i => {
+    const el = document.getElementById('history-' + i);
+    if (el) el.style.display = i === idx ? 'block' : 'none';
+  });
+}
+
+function selectRoom(el) {
+  document.querySelectorAll('.room-option').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+const adults = { val: 2 };
+const children = { val: 0 };
+function changeGuest(type, delta) {
+  const obj = type === 'adults' ? adults : children;
+  obj.val = Math.max(0, obj.val + delta);
+  if (type === 'adults') obj.val = Math.max(1, obj.val);
+  document.getElementById(type === 'adults' ? 'adults-count' : 'children-count').textContent = obj.val;
+}
+
+// Generate QR code pixels
+window.addEventListener('load', () => {
+  const container = document.querySelector('#pay-pix .qr-grid');
+  if (container) {
+    for (let i = 0; i < 49; i++) {
+      const c = document.createElement('div');
+      c.style.cssText = `width:10px;height:10px;border-radius:1px;background:${Math.random() > 0.45 ? '#111' : 'transparent'}`;
+      container.appendChild(c);
+    }
+  }
+});
+</script>
+</body>
+</html>
